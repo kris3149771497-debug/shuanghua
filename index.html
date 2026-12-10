@@ -684,6 +684,213 @@
       #sheet, #order-sheet, #detail-sheet{ backdrop-filter:none; -webkit-backdrop-filter:none; }
       #sheet *, #order-sheet *, #detail-sheet *{ backdrop-filter:none !important; -webkit-backdrop-filter:none !important; }
 
+      /* ---------- 卡片式记账表单（手动记一单 / 订单详情修改，共用同一套） ----------
+         标题栏左标题右「收起」高 44px；一张圆角 24px 的卡片装下全部字段，
+         保存按钮紧跟卡片下面（不再是固定底栏）；键盘弹起时 sheet 加 .kb-compact
+         压缩间距：常客只留一行、结果栏变一行小字 */
+      #order-sheet .sheet-grab, #detail-sheet .sheet-grab{ display:none; }
+      .order-sheet-head{
+        justify-content:space-between; min-height:44px; height:44px; margin-bottom:8px; padding:0 2px;
+      }
+      .order-sheet-head h3{ font-size:20px; text-align:left; }
+      .order-sheet-head .manual-close{
+        position:static; transform:none; flex:none;
+      }
+      .order-form-card{
+        background:rgba(255,255,255,0.55); border:1px solid rgba(255,255,255,0.7); border-radius:24px;
+        box-shadow:0 18px 44px rgba(80,140,200,0.15), inset 0 1px 0 rgba(255,255,255,0.8);
+        padding:16px; position:relative;
+      }
+      .order-form-card .field{ margin-bottom:12px; }
+      .order-form-card .field label{ margin-bottom:6px; font-size:15px; }
+      .order-form-card .field input{ min-height:48px; height:48px; }
+      .ord-date-bar{
+        width:100%; box-sizing:border-box; height:44px; min-height:44px;
+        display:flex; align-items:center; justify-content:space-between; gap:10px;
+        padding:0 12px; margin-bottom:14px; border-radius:12px; cursor:pointer; text-align:left;
+        background:rgba(255,255,255,0.6); border:1px solid rgba(79,155,234,0.35);
+        color:#1F3A5F; font-size:15px; font-weight:700;
+      }
+      .ord-date-bar:active{ background:rgba(255,255,255,0.85); }
+      .ord-date-left{ display:flex; align-items:center; gap:7px; min-width:0; white-space:nowrap; overflow:hidden; }
+      .ord-date-left svg{ flex:none; color:#3D8FD9; }
+      .ord-date-action{ flex:none; font-size:12.5px; font-weight:600; color:#5C7391; white-space:nowrap; }
+      .ord-date-bar.buji{ background:rgba(255,149,0,0.14); border-color:rgba(255,149,0,0.6); color:#9A5A00; }
+      .ord-date-bar.buji .ord-date-left svg{ color:#D97A06; }
+      .ord-date-bar.buji .ord-date-action{ color:#B25E09; font-weight:700; }
+      .order-form-card .chip-row{ margin:-4px 0 12px; }
+      .qty-row-field{ display:flex; align-items:center; justify-content:space-between; gap:12px; }
+      .qty-row-field label{ margin-bottom:0 !important; flex:none; }
+      .qty-stepper{ display:grid; grid-template-columns:44px 56px 44px; gap:6px; align-items:center; }
+      .qty-stepper button{
+        width:44px; height:44px; min-height:44px; border-radius:12px; padding:0;
+        background:rgba(255,255,255,0.55); border:1px solid rgba(255,255,255,0.65);
+        font-size:21px; font-weight:600; color:#4F9BEA; line-height:1;
+        display:flex; align-items:center; justify-content:center;
+      }
+      .qty-stepper button:active{ background:rgba(90,174,245,0.18); }
+      .order-form-card .qty-stepper input{
+        width:56px; min-width:0; height:44px; min-height:44px; text-align:center;
+        font-size:18px; font-weight:700; padding:6px 2px;
+      }
+      .result-bar{
+        display:flex; align-items:stretch; background:rgba(90,174,245,0.12);
+        border:1px solid rgba(255,255,255,0.6); border-radius:14px; padding:10px 6px; margin-top:2px;
+      }
+      .result-cell{ flex:1; min-width:0; display:flex; flex-direction:column; align-items:center; gap:2px; }
+      .result-cell + .result-cell{ border-left:1px solid rgba(31,58,95,0.10); }
+      .result-label{ font-size:12.5px; color:#5C7391; white-space:nowrap; }
+      .result-val{ font-size:17px; font-weight:800; color:#1F3A5F; font-variant-numeric:tabular-nums; white-space:nowrap; }
+      .result-val.diff{ color:#2F7FC1; }
+      .result-val.diff.neg{ color:var(--red-dark); }
+      /* 销售额数字点一下能改（优惠抹零）：平时和只读数字一样，下边一条虚线提示能点 */
+      .result-val.editable{ border-bottom:1px dashed rgba(47,127,193,0.55); cursor:pointer; }
+      .result-edit-input{
+        width:86px; height:30px; box-sizing:border-box; text-align:center;
+        font-size:16px; font-weight:800; color:#1F3A5F; font-variant-numeric:tabular-nums;
+        border:1.5px solid #4F9BEA; border-radius:8px; background:#fff; outline:none; padding:2px 4px;
+      }
+      .order-save-btn{
+        width:100%; height:52px; min-height:52px; border-radius:14px; font-size:17px; font-weight:700;
+        margin-top:12px; display:flex; align-items:center; justify-content:center;
+        box-shadow:0 14px 32px rgba(90,174,245,0.45), inset 0 1px 0 rgba(255,255,255,0.65);
+      }
+      .btn-orange-save{
+        background:linear-gradient(180deg,#FFB340 0%,#F08C00 100%); color:#fff;
+        border:1px solid rgba(255,255,255,0.5); box-shadow:0 14px 32px rgba(240,140,0,0.4), inset 0 1px 0 rgba(255,255,255,0.5);
+      }
+      .btn-orange-save:active{ background:linear-gradient(180deg,#FFA51F 0%,#E07F00 100%); }
+      .order-save-btn.btn-danger{ box-shadow:0 14px 32px rgba(255,59,48,0.35), inset 0 1px 0 rgba(255,255,255,0.35); }
+      .order-save-btn:disabled{
+        background:linear-gradient(180deg,#D9E1EA 0%,#C2CEDC 100%); color:#7E8FA3;
+        box-shadow:none; border:1px solid rgba(255,255,255,0.5); cursor:default;
+      }
+      .order-save-btn:disabled:active{ transform:none; }
+      /* 详情改单时：原来的固定底栏（只看时的红色「修改」）藏起来，保存按钮用卡片下面那个 */
+      #detail-sheet.editing .order-sheet-foot{ display:none; }
+      /* 键盘弹起时的压缩形态 */
+      .sheet.kb-compact .order-form-card{ padding:12px 14px; }
+      .sheet.kb-compact .order-form-card .field{ margin-bottom:8px; }
+      .sheet.kb-compact .ord-date-bar{ margin-bottom:10px; }
+      .sheet.kb-compact .chip-row{ flex-wrap:nowrap; overflow:hidden; max-height:34px; margin-bottom:8px; }
+      .sheet.kb-compact .chip{ flex:none; }
+      .sheet.kb-compact .result-bar{ padding:6px 4px; }
+      .sheet.kb-compact .result-cell{ flex-direction:row; justify-content:center; align-items:baseline; gap:4px; }
+      .sheet.kb-compact .result-label{ font-size:12px; }
+      .sheet.kb-compact .result-val{ font-size:14px; }
+      .sheet.kb-compact .order-save-btn{ margin-top:10px; }
+
+      /* ---------- 浮动卡片弹窗（手动记一单 / 订单详情，共用这一套） ----------
+         不再是底部抽屉：遮罩之上、屏幕中间一张卡片，左右各留 12px、最大宽 420px、
+         圆角 24px；卡片分三块——标题栏固定、中间表单区（放不下只滚这里）、
+         保存栏固定在卡片内最底下。卡片的 top / max-height 由 JS 按
+         visualViewport 实时算：最大高度 = 键盘上方真实可视高度 − 16px，
+         整张卡片在可视区内居中，任何一部分都不被键盘盖住。 */
+      .order-sheet{
+        left:0; right:0; bottom:auto; top:8px;
+        width:calc(100% - 24px); max-width:420px; margin-left:auto; margin-right:auto;
+        height:auto; max-height:calc(100vh - 16px); max-height:calc(100dvh - 16px);
+        border-radius:24px; border:1px solid rgba(255,255,255,0.7); border-top:1px solid rgba(255,255,255,0.7);
+        padding:0; overflow:hidden;
+        display:flex; flex-direction:column;
+        background:rgba(244,249,255,0.94);
+        box-shadow:0 24px 60px rgba(31,58,95,0.28), inset 0 1px 0 rgba(255,255,255,0.85);
+        opacity:0; visibility:hidden; pointer-events:none;
+        transform:translateY(14px) scale(.98);
+        transition:transform .25s ease, opacity .2s ease, visibility 0s linear .25s;
+      }
+      .order-sheet.open{
+        opacity:1; visibility:visible; pointer-events:auto;
+        transform:translateY(0) scale(1);
+        transition:transform .25s ease, opacity .2s ease;
+      }
+      .detail-sheet{ height:auto; max-height:calc(100vh - 16px); max-height:calc(100dvh - 16px); }
+      .order-sheet-head{
+        flex:none; min-height:0; height:auto; margin-bottom:0;
+        padding:14px 12px 8px 18px;
+      }
+      .order-sheet-head h3{ font-size:19px; }
+      /* 圆形关闭按钮 ✕：圆圈 40×40，可点区域 44×44，取代原来的「收起」 */
+      .dialog-close{
+        flex:none; width:44px; height:44px; min-height:44px; border-radius:50%;
+        display:flex; align-items:center; justify-content:center; padding:0; color:#3D8FD9;
+      }
+      .dialog-close .dc-circle{
+        width:40px; height:40px; border-radius:50%;
+        background:rgba(255,255,255,0.6); border:1px solid rgba(255,255,255,0.7);
+        display:flex; align-items:center; justify-content:center;
+      }
+      .dialog-close:active .dc-circle{ background:rgba(140,203,255,0.35); }
+      .order-sheet-body{ flex:1 1 auto; min-height:0; padding:2px 16px 6px; }
+      /* 保存栏：卡片自己的最底下一块，跟着卡片走，不再贴屏幕底边 */
+      .order-sheet-foot{
+        flex:none; margin:0; position:relative; z-index:2;
+        background:transparent; border-top:0; box-shadow:none;
+        padding:10px 16px 16px;
+      }
+      .order-sheet-foot .btn{
+        min-height:48px; height:48px; border-radius:14px; font-size:17px; margin-top:0;
+      }
+      /* 改单时保存栏照常显示（红色按钮变「保存修改」），表单区里那个同名按钮藏起来 */
+      #detail-sheet.editing .order-sheet-foot{ display:block; }
+      #det-save-btn{ display:none !important; }
+      /* 表单不再套一层内卡：字段直接排在弹窗卡片里，块间距统一 8px */
+      .order-form-card{
+        background:transparent; border:0; border-radius:0; box-shadow:none; padding:0;
+      }
+      .order-form-card .field{ margin-bottom:8px; }
+      .order-form-card .field-row{ margin-bottom:8px; gap:8px; }
+      .order-form-card .field-row .field{ margin-bottom:0; }
+      /* 标签进框：框内左侧是标签，右边输入，整框高 44px，不再单独占一行 */
+      .infield{
+        display:flex; align-items:center; gap:8px; height:44px; box-sizing:border-box;
+        padding:0 12px; border-radius:12px;
+        border:1px solid rgba(255,255,255,0.7); background:rgba(255,255,255,0.55);
+      }
+      .infield:focus-within{ border-color:#4F9BEA; background:rgba(255,255,255,0.85); box-shadow:0 0 0 3px rgba(79,155,234,.25); }
+      .infield-tag{ flex:none; font-size:14.5px; font-weight:700; color:#1F3A5F; white-space:nowrap; }
+      .order-form-card .infield input{
+        flex:1; min-width:0; width:auto; height:100%; min-height:0;
+        border:0; background:transparent; border-radius:0; padding:0; font-size:16px;
+        box-shadow:none; outline:none;
+      }
+      .order-form-card .infield input:focus{ border:0; background:transparent; box-shadow:none; }
+      /* 日期条压到 40px */
+      .ord-date-bar{ height:40px; min-height:40px; margin-bottom:8px; }
+      /* 常客小按钮一行 32px */
+      .order-form-card .chip-row{ margin:0 0 8px; gap:6px; }
+      .order-form-card .chip{
+        height:32px; min-height:32px; padding:4px 12px; font-size:14px;
+        display:inline-flex; align-items:center;
+      }
+      /* 件数一行 40px：左边标签，右边 − 数字 + */
+      .qty-row-field{ height:40px; }
+      .qty-stepper{ grid-template-columns:40px 52px 40px; gap:6px; }
+      .qty-stepper button{ width:40px; height:40px; min-height:40px; }
+      .order-form-card .qty-stepper input{ width:52px; height:40px; min-height:40px; font-size:17px; }
+      /* 结果栏压成一行小字：销售额 ¥0.0 · 上交额 ¥0.0 · 差价 ¥0.0 */
+      .result-bar{
+        flex-direction:row; align-items:center; justify-content:center; gap:4px;
+        padding:8px; margin-top:0; border-radius:12px;
+      }
+      .result-cell{ flex:0 1 auto; flex-direction:row; align-items:baseline; gap:3px; }
+      .result-cell + .result-cell{ border-left:0; }
+      .result-sep{ flex:none; color:#5C7391; font-size:13px; }
+      .result-label{ font-size:12.5px; }
+      .result-val{ font-size:14.5px; }
+      .result-edit-input{ width:74px; height:28px; font-size:14.5px; }
+      /* 保存按钮高 48px（在卡片底部保存栏里） */
+      .order-save-btn{ height:48px; min-height:48px; margin-top:0; border-radius:14px; }
+      /* 键盘弹起时再压缩一点：标题栏和保存栏收紧，常客只留一行 */
+      .sheet.kb-compact .order-sheet-head{ padding-top:10px; padding-bottom:4px; }
+      .sheet.kb-compact .order-sheet-foot{ padding-top:6px; padding-bottom:10px; }
+      .sheet.kb-compact .order-form-card{ padding:0; }
+      .sheet.kb-compact .order-form-card .field{ margin-bottom:8px; }
+      .sheet.kb-compact .ord-date-bar{ margin-bottom:8px; }
+      .sheet.kb-compact .chip-row{ flex-wrap:nowrap; overflow:hidden; max-height:32px; margin-bottom:8px; }
+      .sheet.kb-compact .result-bar{ padding:6px; }
+      .sheet.kb-compact .order-save-btn{ margin-top:0; }
+
       /* ---------- Toast ---------- */
       .toast{
         position:fixed; left:50%; transform:translate(-50%,-16px); z-index:80;
@@ -1058,65 +1265,59 @@
       <div class="sheet-grab"></div>
       <div class="order-sheet-head">
         <h3 id="order-sheet-title">手动记一单</h3>
-        <button class="manual-close" id="btn-manual-close" type="button">收起</button>
+        <button class="dialog-close" id="btn-manual-close" type="button" aria-label="关闭">
+          <span class="dc-circle"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></span>
+        </button>
       </div>
       <div class="order-sheet-body" id="order-sheet-body">
-        <div class="card manual-form-card">
-          <div class="field">
-            <label id="ord-date-label">记账日期</label>
-            <button class="date-field-btn" id="ord-date-btn" type="button" aria-labelledby="ord-date-label ord-date-text">
+        <div class="order-form-card">
+          <button class="ord-date-bar" id="ord-date-btn" type="button" aria-label="点一下改日期">
+            <span class="ord-date-left">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="17" rx="3"/><path d="M3 9.5h18"/><path d="M8 2.5v4"/><path d="M16 2.5v4"/></svg>
               <span id="ord-date-text">今天</span>
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="17" rx="3"/><path d="M3 9.5h18"/><path d="M8 2.5v4"/><path d="M16 2.5v4"/></svg>
-            </button>
-            <input id="ord-date" type="hidden" />
-            <p class="hint left" id="ord-date-hint" style="margin-top:6px;"></p>
-          </div>
-          <div class="field">
-            <label for="ord-buyer">谁买的</label>
-            <input id="ord-buyer" type="text" placeholder="比如：王姐" autocomplete="off" />
+            </span>
+            <span class="ord-date-action" id="ord-date-action">点一下改日期</span>
+          </button>
+          <input id="ord-date" type="hidden" />
+          <div class="field infield">
+            <span class="infield-tag">谁买的</span>
+            <input id="ord-buyer" type="text" placeholder="比如：王姐" autocomplete="off" enterkeyhint="next" aria-label="谁买的" />
           </div>
           <div class="chip-row" id="buyer-chips" style="display:none;"></div>
-          <div class="field">
-            <label for="ord-item">买的什么</label>
-            <input id="ord-item" type="text" placeholder="比如：富硒鸡蛋" autocomplete="off" />
+          <div class="field infield">
+            <span class="infield-tag">买的什么</span>
+            <input id="ord-item" type="text" placeholder="比如：富硒鸡蛋" autocomplete="off" enterkeyhint="next" aria-label="买的什么" />
           </div>
-          <div class="field qty-field">
+          <div class="field qty-row-field">
             <label for="ord-qty">件数</label>
-            <div class="stepper">
+            <div class="qty-stepper">
               <button type="button" id="qty-minus" aria-label="件数减一">−</button>
-              <input id="ord-qty" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" value="1" maxlength="3" />
+              <input id="ord-qty" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" value="1" maxlength="3" enterkeyhint="next" />
               <button type="button" id="qty-plus" aria-label="件数加一">＋</button>
             </div>
           </div>
           <div class="field-row price-row">
-            <div class="field">
-              <label for="ord-price">销售价 ¥</label>
-              <input id="ord-price" type="text" inputmode="decimal" autocomplete="off" placeholder="0" />
+            <div class="field infield">
+              <span class="infield-tag">销售价 ¥</span>
+              <input id="ord-price" type="text" inputmode="decimal" autocomplete="off" placeholder="0" enterkeyhint="next" aria-label="销售价" />
             </div>
-            <div class="field">
-              <label for="ord-cost">上交价 ¥</label>
-              <input id="ord-cost" type="text" inputmode="decimal" autocomplete="off" placeholder="0" />
-            </div>
-          </div>
-          <div class="field-row3 amt-row">
-            <div class="field">
-              <label for="ord-received">销售金额</label>
-              <div class="money-wrap"><span class="yen" aria-hidden="true">¥</span><input id="ord-received" type="text" inputmode="decimal" autocomplete="off" placeholder="0.0" /></div>
-            </div>
-            <div class="field">
-              <label>上交金额</label>
-              <div class="calc-val" id="ord-totalcost">¥0.0</div>
-            </div>
-            <div class="field">
-              <label>差价</label>
-              <div class="calc-val" id="ord-profit">¥0.0</div>
+            <div class="field infield">
+              <span class="infield-tag">上交价 ¥</span>
+              <input id="ord-cost" type="text" inputmode="decimal" autocomplete="off" placeholder="0" enterkeyhint="done" aria-label="上交价" />
             </div>
           </div>
-          <p class="hint">销售金额 = 销售价 × 件数，自动算好；有优惠抹零，点销售金额框直接改。上交金额 = 上交价 × 件数，差价 = 销售金额 − 上交金额；填好后点下面的保存按钮</p>
+          <div class="result-bar" aria-live="polite">
+            <div class="result-cell"><span class="result-label">销售额</span><span class="result-val editable" id="ord-sales-val" role="button" aria-label="销售额，点一下可以改（优惠抹零）">¥0.0</span></div>
+            <span class="result-sep">·</span>
+            <div class="result-cell"><span class="result-label">上交额</span><span class="result-val" id="ord-totalcost">¥0.0</span></div>
+            <span class="result-sep">·</span>
+            <div class="result-cell"><span class="result-label">差价</span><span class="result-val diff" id="ord-profit">¥0.0</span></div>
+          </div>
+          <input id="ord-received" type="hidden" />
         </div>
       </div>
       <div class="order-sheet-foot">
-        <button class="btn btn-primary" id="btn-save-order" type="button" disabled>保存这一单</button>
+        <button class="btn btn-primary order-save-btn" id="btn-save-order" type="button" disabled>保存这一单</button>
       </div>
     </div>
 
@@ -1126,7 +1327,9 @@
       <div class="sheet-grab"></div>
       <div class="order-sheet-head">
         <h3>订单详情</h3>
-        <button class="manual-close" id="btn-detail-close" type="button">收起</button>
+        <button class="dialog-close" id="btn-detail-close" type="button" aria-label="关闭">
+          <span class="dc-circle"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></span>
+        </button>
       </div>
       <div class="order-sheet-body" id="detail-body"></div>
       <div class="order-sheet-foot">
@@ -2101,17 +2304,19 @@ $('sheet-mask').addEventListener('click', function(){
       return v;
     }
     function syncOrdDateHint(){
-      var el = $('ord-date'), hint = $('ord-date-hint');
+      var el = $('ord-date');
       if(!el) return;
       el.max = todayKey();
       var k = ordDateKey();
       if(el.value !== k) el.value = k;
+      var isToday = k === todayKey();
       var dateBtnText = $('ord-date-text');
-      if(dateBtnText) dateBtnText.textContent = dateLabel(k) + (k === todayKey() ? '（今天）' : '');
-      if(!hint) return;
-      hint.textContent = (k === todayKey())
-        ? '默认是今天；哪天的单漏记了，就把日期改成那天'
-        : '这一单会记到 ' + dateLabel(k) + '，那一天的账会跟着一起变';
+      if(dateBtnText) dateBtnText.textContent = isToday ? (dateLabel(k) + ' · 今天') : ('补记 ' + dateLabel(k));
+      var act = $('ord-date-action');
+      if(act) act.textContent = isToday ? '点一下改日期' : '回到今天';
+      var bar = $('ord-date-btn');
+      if(bar) bar.classList.toggle('buji', !isToday);
+      if(typeof setSaveBtnLabel === 'function') setSaveBtnLabel();
     }
     function setOrdDate(k){
       var el = $('ord-date');
@@ -2192,6 +2397,10 @@ $('sheet-mask').addEventListener('click', function(){
         setOrdDate(k);
         return;
       }
+      if(calMode === 'detail'){
+        setDetDate(k);
+        return;
+      }
       if(k === viewKey) return;
       /* 和左右箭头翻天一样：换一天看账先取消正在改的单、收起记一单表单 */
       cancelEditOrder(); setManualOpen(false);
@@ -2199,7 +2408,14 @@ $('sheet-mask').addEventListener('click', function(){
     }
     $('ledger-date-btn').addEventListener('click', function(){ openCalendar('ledger', viewKey); });
     $('ledger-pill').addEventListener('click', function(){ openCalendar('ledger', viewKey); });
-    $('ord-date-btn').addEventListener('click', function(){ openCalendar('order', ordDateKey()); });
+    $('ord-date-btn').addEventListener('click', function(e){
+      /* 补记状态下点右边「回到今天」四个字：直接回到今天，不用再开日历选 */
+      if(ordDateKey() !== todayKey() && e.target.closest && e.target.closest('.ord-date-action')){
+        setOrdDate(todayKey());
+        return;
+      }
+      openCalendar('order', ordDateKey());
+    });
     /* ================= 选月份（常客月订单表） =================
        点月订单表中间的月份，弹出和日历一样的底部弹窗：按年显示 12 个月，
        左右箭头翻上一年 / 下一年，点某个月表格就跳到那个月；
@@ -2268,16 +2484,12 @@ $('sheet-mask').addEventListener('click', function(){
         String(priceEl.value).trim() !== '' && String(costEl.value).trim() !== '';
       btn.disabled = !complete;
     }
-    /* ================= 键盘适配（记一单弹窗、订单详情改单共用） =================
-       键盘弹出来时：把弹窗整体顶到键盘上方——弹窗底边（保存按钮所在的固定栏）
-       贴住键盘上沿，正在填的那一项再在弹窗自己的滚动区里滚到完整露出；
-       键盘收起就清掉内联样式，弹窗回到原来的样子。
-       键盘高度先按可视区（visualViewport）算，再拿保存栏的实际位置校正：
-       个别浏览器键盘弹起时还会平移可视区（offsetTop 变大），光靠公式会算小，
-       甚至会把刚顶上去的弹窗又清掉，所以填单中途测到的高度只增不减，
-       等可视区恢复成和窗口一样高（键盘真收起了）才清。
-       个别内嵌浏览器里可视区压根不随键盘变，这时退一步：触屏设备上只要有
-       输入框正被填，就按估计的键盘高度把弹窗顶上去，焦点离开弹窗再放下来。 */
+    /* ================= 键盘适配（记一单弹窗、订单详情共用） =================
+       两个弹窗都是浮在屏幕中间的卡片：用 window.visualViewport 读键盘上方
+       真实的可视高度，卡片最大高度 = 可视高度 − 16px，整张卡片在这块可视
+       区域里垂直居中，键盘弹起 / 收起 / 可视区平移时都实时重算（监听
+       visualViewport 的 resize 和 scroll）。内容放不下时只滚中间表单区，
+       标题栏和卡片内的保存栏始终可见；正在填的那一项滚到表单区正中间。 */
     function sheetKbNow(){
       var vv = window.visualViewport;
       if(!vv) return 0;
@@ -2285,70 +2497,40 @@ $('sheet-mask').addEventListener('click', function(){
     }
     function clearSheetFit(sheet){
       if(!sheet) return;
-      sheet.style.bottom = ''; sheet.style.height = ''; sheet.style.maxHeight = '';
+      sheet.style.top = ''; sheet.style.bottom = ''; sheet.style.height = ''; sheet.style.maxHeight = '';
       sheet._kbMax = 0; sheet._kbGuess = false;
+      sheet.classList.remove('kb-compact');
     }
-    function applySheetFit(sheet, kb, h){
-      sheet.style.bottom = kb + 'px';
-      sheet.style.height = h + 'px';
-      sheet.style.maxHeight = h + 'px';
-    }
-    /* 校正：保存栏下沿要是还落在可视区下面（被键盘盖着），把弹窗再往上顶差的那截；
-       只往上顶、从不往下放，键盘没开时调用它也不会动弹窗 */
-    function correctSheetFit(sheet){
+    /* 把卡片摆进可视区：先按可视高度压好最大高度，再量卡片实际高度，
+       在可视区里上下居中（顶部 = visualViewport.offsetTop + 余量的一半），
+       保证整张卡片不被键盘盖住任何一部分 */
+    function fitDialogCard(sheet){
       if(!sheet || !sheet.classList.contains('open')) return;
+      /* 保存修改后、键盘还没收完的那一下先按住摆位，别按临时的可视高度重摆，
+         不然卡片先按键盘上方的小区域摆一次、键盘收完又被拉回正中，连跳两下
+         （标记由 saveDetailEdit 设置，键盘收完后在可视区事件里清掉） */
+      if(sheet._holdFit) return;
       var vv = window.visualViewport;
-      if(!vv) return;
-      var foot = sheet.querySelector('.order-sheet-foot');
-      if(!foot) return;
-      var over = foot.getBoundingClientRect().bottom - vv.height;
-      if(over > 1){
-        var cur = parseFloat(sheet.style.bottom) || 0;
-        var nb = Math.round(cur + over + 2);
-        sheet.style.bottom = nb + 'px';
-        if(nb > (sheet._kbMax || 0)) sheet._kbMax = nb;
-      }
+      var vh = vv ? vv.height : window.innerHeight;
+      var ot = vv ? vv.offsetTop : 0;
+      sheet.style.bottom = 'auto';
+      sheet.style.height = 'auto';
+      sheet.style.maxHeight = Math.max(220, Math.round(vh) - 16) + 'px';
+      /* 键盘正开着（可视高度明显小于打开弹窗时的窗口高度）：表单切到压缩间距 */
+      var baseH = sheet._baseH || window.innerHeight;
+      sheet.classList.toggle('kb-compact', vh < baseH - 60 || sheetKbNow() > 60);
+      var h = sheet.offsetHeight;
+      var top = Math.round(ot + Math.max(8, (vh - h) / 2));
+      sheet.style.top = top + 'px';
+    }
+    /* 可视区平移 / 尺寸变化时重新居中一次（旧调用点沿用这个名字） */
+    function correctSheetFit(sheet){
+      fitDialogCard(sheet);
     }
     function fitSheetAboveKeyboard(sheet, frac){
-      if(!sheet) return;
-      var vv = window.visualViewport;
-      if(!vv) return;
-      var active = document.activeElement;
-      var focused = !!(active && sheet.contains(active) && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA'));
-      /* 键盘把布局窗口本身压小了的浏览器（高度 dvh 会跟着变小）：
-         CSS 自己就能让弹窗贴在键盘上方，不用 JS 顶，清掉内联样式免得叠加 */
-      if(sheet._baseH && window.innerHeight < sheet._baseH - 60){
-        clearSheetFit(sheet);
-        return;
-      }
-      var kb = sheetKbNow();
-      if(kb > 60) sheet._kbAlive = true;
-      if(sheet._kbAlive){
-        if(kb <= 60 && vv.height >= window.innerHeight - 60){
-          /* 可视区恢复全高 = 键盘收起了，弹窗回到原来的样子 */
-          clearSheetFit(sheet);
-          return;
-        }
-        /* 填单中途只增不减：可视区平移造成的假变小不许把弹窗放下来 */
-        if(focused) kb = Math.max(kb, sheet._kbMax || 0);
-        if(kb <= 60) return;
-        applySheetFit(sheet, kb, Math.round(vv.height * frac));
-        sheet._kbMax = Math.max(sheet._kbMax || 0, kb);
-        correctSheetFit(sheet);
-        return;
-      }
-      /* 可视区测不到键盘高度时的兜底（只在触屏设备上用） */
-      var coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
-      if(!coarse) return;
-      if(focused){
-        var kbGuess = Math.round(window.innerHeight * 0.44);
-        applySheetFit(sheet, kbGuess, Math.max(200, window.innerHeight - kbGuess - 8));
-        sheet._kbGuess = true;
-      } else if(sheet._kbGuess){
-        clearSheetFit(sheet);
-      }
+      fitDialogCard(sheet);
     }
-    /* 把正在填的那一项在弹窗的滚动区里滚到完整露出（连同它的标签一起）：
+    /* 把正在填的那一项在弹窗的滚动区里滚到正中间：
        只滚弹窗自己的滚动区，不用 scrollIntoView——它会连后面的页面一起滚，
        页面一动可视区就跟着偏，高度重算后弹窗又会被带回键盘后面 */
     function scrollFieldInBody(body, el){
@@ -2356,18 +2538,13 @@ $('sheet-mask').addEventListener('click', function(){
       var wrap = (el.closest && el.closest('.field')) || el;
       var br = body.getBoundingClientRect();
       var wr = wrap.getBoundingClientRect();
-      var margin = 10;
-      if(wr.top < br.top + margin){
-        body.scrollTop -= (br.top + margin) - wr.top;
-      } else if(wr.bottom > br.bottom - margin){
-        body.scrollTop += wr.bottom - (br.bottom - margin);
-      }
+      body.scrollTop += Math.round((wr.top + wr.height / 2) - (br.top + br.height / 2));
     }
     function fitOrderSheetToViewport(){
       var sheet = $('order-sheet');
       if(!sheet) return;
       if(!manualOpen){ clearSheetFit(sheet); return; }
-      fitSheetAboveKeyboard(sheet, 0.92);
+      fitSheetAboveKeyboard(sheet, 1);
     }
     function setManualOpen(open){
       manualOpen = !!open;
@@ -2457,7 +2634,7 @@ $('sheet-mask').addEventListener('click', function(){
         el.scrollIntoView({ block: 'center' });
       }
     }
-    ['ord-buyer','ord-item','ord-qty','ord-price','ord-cost','ord-received'].forEach(function(id){
+    ['ord-buyer','ord-item','ord-qty','ord-price','ord-cost'].forEach(function(id){
       var el = $(id);
       if(!el) return;
       el.addEventListener('focus', function(){
@@ -2513,10 +2690,55 @@ $('sheet-mask').addEventListener('click', function(){
       setOrdDate(viewKey);
     }
     function setSaveBtnLabel(){
-      $('btn-save-order').textContent = editingId ? '保存修改' : '保存这一单';
+      var btn = $('btn-save-order');
+      if(!btn) return;
       var t = $('order-sheet-title');
-      if(t) t.textContent = editingId ? '修改这一单' : '手动记一单';
+      if(editingId){
+        /* 改单（和订单详情共用这张表单时）：标题「订单详情」，保存按钮红色「保存修改」 */
+        if(t) t.textContent = '订单详情';
+        btn.textContent = '保存修改';
+        btn.className = 'btn order-save-btn btn-danger';
+        return;
+      }
+      if(t) t.textContent = '手动记一单';
+      var k = ordDateKey();
+      if(k !== todayKey()){
+        /* 补记：保存按钮变橙色，写清存到哪一天 */
+        btn.textContent = '保存到 ' + dateShort(k);
+        btn.className = 'btn order-save-btn btn-orange-save';
+      } else {
+        btn.textContent = '保存这一单';
+        btn.className = 'btn order-save-btn btn-primary';
+      }
     }
+    /* 回车跳下一格：谁买的 → 买了什么 → 销售价 → 上交价，最后一格回车等于点保存 */
+    function wireEnterNav(ids, saveFn){
+      ids.forEach(function(id, idx){
+        var el = $(id);
+        if(!el) return;
+        el.addEventListener('keydown', function(e){
+          if(e.key !== 'Enter') return;
+          e.preventDefault();
+          if(idx < ids.length - 1){
+            var nx = $(ids[idx + 1]);
+            if(nx) nx.focus();
+          } else if(saveFn){
+            saveFn();
+          }
+        });
+      });
+    }
+    wireEnterNav(['ord-buyer','ord-item','ord-price','ord-cost'], function(){
+      var b = $('btn-save-order');
+      if(b && !b.disabled) b.click();
+    });
+    /* 件数框回车去销售价（不在主链里，顺手接上） */
+    $('ord-qty').addEventListener('keydown', function(e){
+      if(e.key !== 'Enter') return;
+      e.preventDefault();
+      var p = $('ord-price');
+      if(p) p.focus();
+    });
     function cancelEditOrder(){
       if(!editingId) return;
       editingId = null; editingKey = '';
@@ -2587,6 +2809,8 @@ $('sheet-mask').addEventListener('click', function(){
       }
       var received = num(recvEl.value);
       var totalCost = round2(unitCost * qty);
+      var svEl = $('ord-sales-val');
+      if(svEl) svEl.textContent = money(received);
       var tcEl = $('ord-totalcost');
       if(tcEl) tcEl.textContent = money(totalCost);
       var profit = round2(received - totalCost);
@@ -2617,6 +2841,37 @@ $('sheet-mask').addEventListener('click', function(){
       if(rv === ''){ recvTouched = false; recalcAmounts(); }
       else { $('ord-received').value = money(num(rv)).slice(1); }
       updateSaveBarVisibility();
+    });
+    /* 结果栏「销售额」点一下能改（优惠抹零的老功能保留）：平时是只读数字，
+       点了就地变输入框，改完回车或点别处，按改后的销售额重算差价；
+       清空则回到按 销售价 × 件数 自动算 */
+    $('ord-sales-val').addEventListener('click', function(){
+      var span = $('ord-sales-val'), cell = span.parentNode;
+      if(!cell || cell.querySelector('.result-edit-input')) return;
+      var inp = document.createElement('input');
+      inp.type = 'text'; inp.inputMode = 'decimal'; inp.className = 'result-edit-input';
+      inp.value = String(num($('ord-received').value) || '');
+      inp.setAttribute('aria-label', '销售额，改完回车生效');
+      span.style.display = 'none';
+      cell.appendChild(inp);
+      inp.focus(); inp.select();
+      var done = false;
+      function commit(){
+        if(done) return; done = true;
+        var v = String(inp.value).replace(/[^0-9.]/g, '');
+        var parts = v.split('.');
+        if(parts.length > 2) v = parts[0] + '.' + parts.slice(1).join('');
+        if(v === ''){ recvTouched = false; }
+        else { $('ord-received').value = v; recvTouched = true; }
+        if(inp.parentNode) inp.parentNode.removeChild(inp);
+        span.style.display = '';
+        recalcAmounts(); updateSaveBarVisibility();
+      }
+      inp.addEventListener('blur', commit);
+      inp.addEventListener('keydown', function(e){
+        if(e.key === 'Enter'){ e.preventDefault(); inp.blur(); }
+      });
+      inp.addEventListener('click', function(e){ e.stopPropagation(); });
     });
     $('btn-save-order').addEventListener('click', function(){
       var buyer = $('ord-buyer').value.trim();
@@ -2725,6 +2980,8 @@ $('sheet-mask').addEventListener('click', function(){
          保存修改后重新渲染详情时也一样回到顶部、数字是最新的 */
       var dbody = $('detail-body');
       if(dbody) dbody.scrollTop = 0;
+      /* 内容高度变了，卡片在可视区里重新居中一次 */
+      fitDialogCard($('detail-sheet'));
     }
     function openOrderDetail(id, key){
       if(!findOrder(key, id)) return;
@@ -2741,6 +2998,10 @@ $('sheet-mask').addEventListener('click', function(){
       $('detail-sheet').classList.add('open');
       $('detail-sheet').setAttribute('aria-hidden', 'false');
       $('detail-mask').classList.add('open');
+      /* 卡片按可视区居中一次，打开动画走完后再确认一次位置 */
+      $('detail-sheet')._baseH = window.innerHeight;
+      fitDialogCard($('detail-sheet'));
+      setTimeout(function(){ fitDialogCard($('detail-sheet')); }, 300);
       document.body.style.overflow = 'hidden';
       if(typeof updateScroller === 'function') updateScroller();
     }
@@ -2785,33 +3046,43 @@ $('sheet-mask').addEventListener('click', function(){
     var detailEditing = false, detRecvTouched = false;
     function setDetailFootBtn(){
       var btn = $('btn-detail-edit');
+      var sheet = $('detail-sheet');
+      if(sheet) sheet.classList.toggle('editing', detailEditing);
       if(!btn) return;
       btn.textContent = detailEditing ? '保存修改' : '修改';
       updateDetailSaveBtn();
     }
     function updateDetailSaveBtn(){
       var btn = $('btn-detail-edit');
-      if(!btn) return;
-      if(!detailEditing){ btn.disabled = false; return; }
+      var inBtn = $('det-save-btn');
+      if(!detailEditing){
+        if(btn) btn.disabled = false;
+        if(inBtn) inBtn.disabled = false;
+        return;
+      }
       var buyerEl = $('det-buyer'), itemEl = $('det-item'), priceEl = $('det-price'), costEl = $('det-cost');
       var complete = !!buyerEl && !!itemEl && !!priceEl && !!costEl &&
         buyerEl.value.trim() !== '' && itemEl.value.trim() !== '' &&
         String(priceEl.value).trim() !== '' && String(costEl.value).trim() !== '';
-      btn.disabled = !complete;
+      if(btn) btn.disabled = !complete;
+      if(inBtn) inBtn.disabled = !complete;
     }
-    /* 键盘弹出来时把详情窗口顶到键盘上方，保存修改按钮贴在键盘上方一直看得见；
-       不在改单状态、或键盘收起时清掉内联样式，回到 CSS 的整屏高度。
-       具体算法和记一单弹窗共用同一套（fitSheetAboveKeyboard） */
+    /* 详情弹窗（看单和改单都是同一张中间卡片）：只要窗口开着就按可视区居中；
+       关掉时清掉内联样式。算法和记一单弹窗共用同一套（fitDialogCard） */
     function fitDetailSheetToViewport(){
       var sheet = $('detail-sheet');
       if(!sheet) return;
-      if(!detailEditing){ clearSheetFit(sheet); return; }
-      fitSheetAboveKeyboard(sheet, 1);
+      if(!detailOpen){ clearSheetFit(sheet); return; }
+      fitDialogCard(sheet);
     }
     if(window.visualViewport){
       var detVvTimer = null;
       window.visualViewport.addEventListener('resize', function(){
-        if(!detailEditing) return;
+        if(!detailOpen) return;
+        /* 保存修改后键盘收完、可视高度回到打开窗口时的高度：放开按住的摆位，
+           这一次居中就是保存后的最后一下，卡片不再连跳 */
+        var dsh = $('detail-sheet');
+        if(dsh && dsh._holdFit && window.visualViewport.height >= (dsh._baseH || window.innerHeight) - 60) dsh._holdFit = false;
         fitDetailSheetToViewport();
         clearTimeout(detVvTimer);
         detVvTimer = setTimeout(function(){
@@ -2823,7 +3094,7 @@ $('sheet-mask').addEventListener('click', function(){
       });
       window.visualViewport.addEventListener('scroll', function(){
         /* 可视区平移时只做校正（只往上顶），不重算高度，免得把窗口又放回键盘后面 */
-        if(detailEditing) correctSheetFit($('detail-sheet'));
+        if(detailOpen) correctSheetFit($('detail-sheet'));
       });
     }
     /* 焦点彻底离开详情窗口（键盘多半也收了）：让窗口恢复原来的样子 */
@@ -2833,65 +3104,89 @@ $('sheet-mask').addEventListener('click', function(){
         if(detailEditing && (!a || !$('detail-sheet').contains(a))) fitDetailSheetToViewport();
       }, 250);
     });
-    /* 改单时的表单：和记一单弹窗里同一套字段、同样的排版；下单时间单独一张只看卡片 */
+    /* 改单时的表单：和记一单弹窗共用同一套卡片表单（同样的字段顺序和尺寸）；
+       日期条显示这一单原来的日期，不是今天就直接是橙色补记样式 */
+    var detDateKey = '';
+    function syncDetDateBar(){
+      var bar = $('det-date-btn');
+      if(!bar) return;
+      var k = detDateKey || detailKey;
+      var isToday = k === todayKey();
+      var txt = $('det-date-text');
+      if(txt) txt.textContent = isToday ? (dateLabel(k) + ' · 今天') : ('补记 ' + dateLabel(k));
+      var act = $('det-date-action');
+      if(act) act.textContent = isToday ? '点一下改日期' : '回到今天';
+      bar.classList.toggle('buji', !isToday);
+    }
+    function setDetDate(k){
+      if(!k || k > todayKey()) return;
+      detDateKey = k;
+      syncDetDateBar();
+    }
     function detailEditHTML(o){
-      return '<div class="card manual-form-card">' +
-        '<div class="field">' +
-          '<label for="det-buyer">谁买的</label>' +
-          '<input id="det-buyer" type="text" placeholder="比如：王姐" autocomplete="off" />' +
+      var calSvg = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="17" rx="3"/><path d="M3 9.5h18"/><path d="M8 2.5v4"/><path d="M16 2.5v4"/></svg>';
+      return '<div class="order-form-card">' +
+        '<button class="ord-date-bar" id="det-date-btn" type="button" aria-label="点一下改日期">' +
+          '<span class="ord-date-left">' + calSvg + '<span id="det-date-text"></span></span>' +
+          '<span class="ord-date-action" id="det-date-action">点一下改日期</span>' +
+        '</button>' +
+        '<div class="field infield">' +
+          '<span class="infield-tag">谁买的</span>' +
+          '<input id="det-buyer" type="text" placeholder="比如：王姐" autocomplete="off" enterkeyhint="next" aria-label="谁买的" />' +
         '</div>' +
         '<div class="chip-row" id="det-buyer-chips" style="display:none;"></div>' +
-        '<div class="field">' +
-          '<label for="det-item">买的什么</label>' +
-          '<input id="det-item" type="text" placeholder="比如：富硒鸡蛋" autocomplete="off" />' +
+        '<div class="field infield">' +
+          '<span class="infield-tag">买的什么</span>' +
+          '<input id="det-item" type="text" placeholder="比如：富硒鸡蛋" autocomplete="off" enterkeyhint="next" aria-label="买的什么" />' +
         '</div>' +
-        '<div class="field qty-field">' +
+        '<div class="field qty-row-field">' +
           '<label for="det-qty">件数</label>' +
-          '<div class="stepper">' +
+          '<div class="qty-stepper">' +
             '<button type="button" id="det-qty-minus" aria-label="件数减一">−</button>' +
-            '<input id="det-qty" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" value="1" maxlength="3" />' +
+            '<input id="det-qty" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" value="1" maxlength="3" enterkeyhint="next" />' +
             '<button type="button" id="det-qty-plus" aria-label="件数加一">＋</button>' +
           '</div>' +
         '</div>' +
         '<div class="field-row price-row">' +
-          '<div class="field">' +
-            '<label for="det-price">销售价 ¥</label>' +
-            '<input id="det-price" type="text" inputmode="decimal" autocomplete="off" placeholder="0" />' +
+          '<div class="field infield">' +
+            '<span class="infield-tag">销售价 ¥</span>' +
+            '<input id="det-price" type="text" inputmode="decimal" autocomplete="off" placeholder="0" enterkeyhint="next" aria-label="销售价" />' +
           '</div>' +
-          '<div class="field">' +
-            '<label for="det-cost">上交价 ¥</label>' +
-            '<input id="det-cost" type="text" inputmode="decimal" autocomplete="off" placeholder="0" />' +
-          '</div>' +
-        '</div>' +
-        '<div class="field-row3 amt-row">' +
-          '<div class="field">' +
-            '<label for="det-received">销售金额</label>' +
-            '<div class="money-wrap"><span class="yen" aria-hidden="true">¥</span><input id="det-received" type="text" inputmode="decimal" autocomplete="off" placeholder="0.0" /></div>' +
-          '</div>' +
-          '<div class="field">' +
-            '<label>上交金额</label>' +
-            '<div class="calc-val" id="det-totalcost">¥0.0</div>' +
-          '</div>' +
-          '<div class="field">' +
-            '<label>差价</label>' +
-            '<div class="calc-val" id="det-profit">¥0.0</div>' +
+          '<div class="field infield">' +
+            '<span class="infield-tag">上交价 ¥</span>' +
+            '<input id="det-cost" type="text" inputmode="decimal" autocomplete="off" placeholder="0" enterkeyhint="done" aria-label="上交价" />' +
           '</div>' +
         '</div>' +
-        '<p class="hint">销售金额 = 销售价 × 件数，自动算好；有优惠抹零，点销售金额框直接改。上交金额 = 上交价 × 件数，差价 = 销售金额 − 上交金额；改好后点最下面红色的「保存修改」</p>' +
+        '<div class="result-bar" aria-live="polite">' +
+          '<div class="result-cell"><span class="result-label">销售额</span><span class="result-val editable" id="det-sales-val" role="button" aria-label="销售额，点一下可以改（优惠抹零）">¥0.0</span></div>' +
+          '<span class="result-sep">·</span>' +
+          '<div class="result-cell"><span class="result-label">上交额</span><span class="result-val" id="det-totalcost">¥0.0</span></div>' +
+          '<span class="result-sep">·</span>' +
+          '<div class="result-cell"><span class="result-label">差价</span><span class="result-val diff" id="det-profit">¥0.0</span></div>' +
+        '</div>' +
+        '<input id="det-received" type="hidden" />' +
       '</div>' +
-      '<div class="card" style="padding-top:6px;padding-bottom:6px;margin-top:12px;">' +
-        '<div class="d-row"><span class="d-label">下单时间</span><span class="d-val">' + dateLabel(detailKey) + (o.time ? ' ' + esc(o.time) : '') + bujiBadge(o, detailKey) + '</span></div>' +
-      '</div>';
+      '<button class="btn btn-danger order-save-btn" id="det-save-btn" type="button">保存修改</button>';
     }
+    var detChipsExpanded = false;
     function renderDetBuyerChips(){
       var box = $('det-buyer-chips');
       if(!box) return;
-      var custs = aggregateCustomers().slice().sort(function(a, b){ return (b.count - a.count) || (b.total - a.total); }).slice(0, 6);
+      var custs = aggregateCustomers().slice().sort(function(a, b){ return (b.count - a.count) || (b.total - a.total); });
       if(!custs.length){ box.style.display = 'none'; box.innerHTML = ''; return; }
       box.style.display = 'flex';
-      box.innerHTML = custs.map(function(c){
+      var show = detChipsExpanded ? custs : custs.slice(0, 3);
+      var html = show.map(function(c){
         return '<button class="chip" type="button" data-det-buyer-chip="' + esc(c.name) + '">' + esc(c.name) + '</button>';
       }).join('');
+      if(custs.length > 3){
+        html += detChipsExpanded
+          ? '<button class="chip" type="button" data-det-buyer-more="collapse">收起</button>'
+          : '<button class="chip" type="button" data-det-buyer-more="expand">更多</button>';
+      }
+      box.innerHTML = html;
+      /* 标签展开 / 收起会改变卡片高度，重新居中一次（没打开时这个调用自动跳过） */
+      fitDialogCard($('detail-sheet'));
     }
     function detQtyVal(){ var q = parseInt($('det-qty').value, 10); if(isNaN(q)) return 1; return Math.min(999, Math.max(1, q)); }
     /* 和记一单表单同一套算法：销售金额 = 销售价 × 件数（手点改过就按手改的），
@@ -2907,6 +3202,8 @@ $('sheet-mask').addEventListener('click', function(){
       }
       var received = num(recvEl.value);
       var totalCost = round2(unitCost * qty);
+      var svEl = $('det-sales-val');
+      if(svEl) svEl.textContent = money(received);
       var tcEl = $('det-totalcost');
       if(tcEl) tcEl.textContent = money(totalCost);
       var profit = round2(received - totalCost);
@@ -2925,6 +3222,57 @@ $('sheet-mask').addEventListener('click', function(){
     }
     function wireDetailEditForm(){
       renderDetBuyerChips();
+      syncDetDateBar();
+      /* 日期条：点一下开日历改日期；补记状态点右边「回到今天」直接回到今天 */
+      $('det-date-btn').addEventListener('click', function(e){
+        if((detDateKey || detailKey) !== todayKey() && e.target.closest && e.target.closest('.ord-date-action')){
+          setDetDate(todayKey());
+          return;
+        }
+        openCalendar('detail', detDateKey || detailKey);
+      });
+      /* 卡片下面的红色保存按钮，和原来底栏的「保存修改」走同一个保存 */
+      $('det-save-btn').addEventListener('click', function(){ saveDetailEdit(); });
+      /* 结果栏「销售额」点一下能改（优惠抹零），和记一单表单同一个做法 */
+      $('det-sales-val').addEventListener('click', function(){
+        var span = $('det-sales-val'), cell = span.parentNode;
+        if(!cell || cell.querySelector('.result-edit-input')) return;
+        var inp = document.createElement('input');
+        inp.type = 'text'; inp.inputMode = 'decimal'; inp.className = 'result-edit-input';
+        inp.value = String(num($('det-received').value) || '');
+        inp.setAttribute('aria-label', '销售额，改完回车生效');
+        span.style.display = 'none';
+        cell.appendChild(inp);
+        inp.focus(); inp.select();
+        var done = false;
+        function commit(){
+          if(done) return; done = true;
+          var v = String(inp.value).replace(/[^0-9.]/g, '');
+          var parts = v.split('.');
+          if(parts.length > 2) v = parts[0] + '.' + parts.slice(1).join('');
+          if(v === ''){ detRecvTouched = false; }
+          else { $('det-received').value = v; detRecvTouched = true; }
+          if(inp.parentNode) inp.parentNode.removeChild(inp);
+          span.style.display = '';
+          detRecalc(); updateDetailSaveBtn();
+        }
+        inp.addEventListener('blur', commit);
+        inp.addEventListener('keydown', function(e){
+          if(e.key === 'Enter'){ e.preventDefault(); inp.blur(); }
+        });
+        inp.addEventListener('click', function(e){ e.stopPropagation(); });
+      });
+      /* 回车跳下一格：谁买的 → 买了什么 → 销售价 → 上交价，最后一格回车等于保存 */
+      wireEnterNav(['det-buyer','det-item','det-price','det-cost'], function(){
+        var b = $('det-save-btn');
+        if(b && !b.disabled) saveDetailEdit();
+      });
+      $('det-qty').addEventListener('keydown', function(e){
+        if(e.key !== 'Enter') return;
+        e.preventDefault();
+        var p = $('det-price');
+        if(p) p.focus();
+      });
       $('det-buyer').addEventListener('input', updateDetailSaveBtn);
       $('det-item').addEventListener('input', updateDetailSaveBtn);
       $('det-price').addEventListener('input', function(){ sanitizeMoney($('det-price')); detRecvTouched = false; detFieldChanged(); });
@@ -2958,6 +3306,12 @@ $('sheet-mask').addEventListener('click', function(){
         detFieldChanged();
       });
       $('det-buyer-chips').addEventListener('click', function(e){
+        var more = e.target.closest('[data-det-buyer-more]');
+        if(more){
+          detChipsExpanded = more.getAttribute('data-det-buyer-more') === 'expand';
+          renderDetBuyerChips();
+          return;
+        }
         var chip = e.target.closest('[data-det-buyer-chip]');
         if(!chip) return;
         $('det-buyer').value = chip.getAttribute('data-det-buyer-chip');
@@ -2966,7 +3320,7 @@ $('sheet-mask').addEventListener('click', function(){
       });
       /* 键盘弹出来时：先把详情窗口顶到键盘上方，再把正在填的那一项
          在详情的滚动区里滚到完整露出，别被键盘盖住 */
-      ['det-buyer','det-item','det-qty','det-price','det-cost','det-received'].forEach(function(id){
+      ['det-buyer','det-item','det-qty','det-price','det-cost'].forEach(function(id){
         var el = $(id);
         if(!el) return;
         el.addEventListener('focus', function(){
@@ -2987,6 +3341,9 @@ $('sheet-mask').addEventListener('click', function(){
       var o = findOrder(detailKey, detailId);
       if(!o) return;
       detailEditing = true;
+      /* 日期条先停在这一单原来的日子上；常客标签回到只露前 3 位的样子 */
+      detDateKey = detailKey;
+      detChipsExpanded = false;
       /* 记下进改单时（还没弹键盘）的窗口高度，键盘适配时分辨浏览器用 */
       $('detail-sheet')._baseH = window.innerHeight;
       var qty = Math.max(1, parseInt(o.qty, 10) || 1);
@@ -3010,6 +3367,7 @@ $('sheet-mask').addEventListener('click', function(){
       }
       detRecalc();
       setDetailFootBtn();
+      fitDialogCard($('detail-sheet'));
       var dbody = $('detail-body');
       if(dbody) dbody.scrollTop = 0;
       setTimeout(function(){ var b = $('det-buyer'); if(b && detailEditing) b.focus({ preventScroll: true }); }, 320);
@@ -3036,29 +3394,69 @@ $('sheet-mask').addEventListener('click', function(){
       var totalCost = round2(num($('det-cost').value) * qty);
       var o = findOrder(detailKey, detailId);
       if(o){
-        /* 在原来那一单上就地更新，编号、位置、下单时间都不变 */
+        /* 在原来那一单上就地更新，编号和下单时间都不变；
+           日期条改了日子的话，和记一单改单一样把这一单挪到新选的那天 */
         o.buyer = buyer; o.item = item; o.qty = qty;
         o.received = received; o.cost = totalCost;
+        if(detDateKey && detDateKey !== detailKey){
+          var fromList = DB.orders[detailKey] || [];
+          var fromIdx = fromList.indexOf(o);
+          if(fromIdx >= 0) fromList.splice(fromIdx, 1);
+          (DB.orders[detDateKey] = DB.orders[detDateKey] || []).push(o);
+          detailKey = detDateKey;
+        }
         save(); renderAll();
       }
       detailEditing = false;
+      /* 先让正在填的格子失焦、键盘开始收：不然换内容时焦点所在的输入框被
+         一起换掉，浏览器还会自己把页面往回拽一下 */
+      var dSheet = $('detail-sheet');
+      var actEl = document.activeElement;
+      if(actEl && actEl.blur && dSheet && dSheet.contains(actEl)) actEl.blur();
+      /* 键盘还开着时先按住卡片现在的摆位，只换里面的内容，不按键盘上方那块
+         临时的可视高度重新居中：先按它摆一次、键盘收完可视区事件又拉回正中，
+         保存后卡片就会连跳两下。等键盘收完（可视区 resize 里清标记）或
+         600ms 兜底到了，再居中一次到位。键盘没开着时照旧立刻居中。 */
+      var dvv = window.visualViewport;
+      if(dSheet && dvv && dvv.height < (dSheet._baseH || window.innerHeight) - 60){
+        dSheet._holdFit = true;
+        setTimeout(function(){
+          if(dSheet._holdFit){ dSheet._holdFit = false; fitDetailSheetToViewport(); }
+        }, 600);
+      }
       fitDetailSheetToViewport();
       setDetailFootBtn();
       renderOrderDetail();
       showLedgerTopTip('已修改 ✓');
     }
-    /* 常客快捷标签：点一下把名字填进「谁买的」 */
+    /* 常客快捷标签：点一下把名字填进「谁买的」；默认只露前 3 位 +「更多」，
+       点「更多」展开全部，点「收起」折回去（常客名单还是原来那份，按来得多排） */
+    var buyerChipsExpanded = false;
     function renderBuyerChips(){
       var box = $('buyer-chips');
       if(!box) return;
-      var custs = aggregateCustomers().slice().sort(function(a, b){ return (b.count - a.count) || (b.total - a.total); }).slice(0, 6);
+      var custs = aggregateCustomers().slice().sort(function(a, b){ return (b.count - a.count) || (b.total - a.total); });
       if(!custs.length){ box.style.display = 'none'; box.innerHTML = ''; return; }
       box.style.display = 'flex';
-      box.innerHTML = custs.map(function(c){
+      var show = buyerChipsExpanded ? custs : custs.slice(0, 3);
+      var html = show.map(function(c){
         return '<button class="chip" type="button" data-buyer-chip="' + esc(c.name) + '">' + esc(c.name) + '</button>';
       }).join('');
+      if(custs.length > 3){
+        html += buyerChipsExpanded
+          ? '<button class="chip" type="button" data-buyer-more="collapse">收起</button>'
+          : '<button class="chip" type="button" data-buyer-more="expand">更多</button>';
+      }
+      box.innerHTML = html;
+      fitDialogCard($('order-sheet'));
     }
     $('buyer-chips').addEventListener('click', function(e){
+      var more = e.target.closest('[data-buyer-more]');
+      if(more){
+        buyerChipsExpanded = more.getAttribute('data-buyer-more') === 'expand';
+        renderBuyerChips();
+        return;
+      }
       var chip = e.target.closest('[data-buyer-chip]');
       if(!chip) return;
       $('ord-buyer').value = chip.getAttribute('data-buyer-chip');
