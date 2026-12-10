@@ -830,6 +830,24 @@
         </button>
         <p class="hint">蓝色按钮是全部日期的账，灰色按钮只导今天这一天</p>
       </div>
+
+      <div class="sec-head">
+        <h2>数据备份</h2>
+        <span class="pill">换手机 / 更新前先备份</span>
+      </div>
+      <div class="card">
+        <p style="color:var(--ink2);font-size:15px;line-height:1.65;margin-bottom:14px;">把全部账、话术、常客备注都存成一个文件。更新或换手机之前先点「备份数据」，之后在新页面点「恢复数据」选这个文件，就能把账全搬回来。</p>
+        <button class="btn btn-primary" id="btn-backup-data" type="button">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
+          备份数据
+        </button>
+        <button class="btn btn-gray" id="btn-restore-data" type="button" style="margin-top:10px;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></svg>
+          恢复数据
+        </button>
+        <input id="restore-file-input" type="file" accept=".json,application/json" hidden />
+        <p class="hint">恢复会用备份里的数据替换现在的账本，恢复前请先确认选对了文件</p>
+      </div>
     </main>
 
     <div class="ledger-top-tip" id="ledger-top-tip" aria-live="polite">已记一单 ✓</div>
@@ -2575,6 +2593,97 @@ $('mini-customers').addEventListener('click', function(){ switchTab('customers')
         downloadBlob(blob, filename);
         toast('今天的账已生成，正在下载 — 请去手机「下载」里看看有没有，没有就再点一次');
       });
+    });
+
+    /* ================= 数据备份 / 恢复 =================
+       备份：把当前 DB 原样（orders 全部日期全部字段、replies 话术、
+       customers 常客备注与重点标记、settings、products）包上双花团购的
+       标记后导出成 JSON 文件，文件名带日期；不改存储 key、不改数据结构。
+       恢复：先校验标记和数据结构，不是备份文件就提示；是的话先弹确认窗，
+       确认后用 normalize() 兼容处理（旧备份缺字段也能正常显示）再替换 DB、
+       存回同一个 key，并 renderAll() 让概览、记账、常客、导出全部同步。 */
+    var BACKUP_APP = 'shuanghua_tuangou';
+    var BACKUP_TYPE = 'shuanghua_backup';
+    function countAllOrders(data){
+      var n = 0;
+      var orders = (data && data.orders && typeof data.orders === 'object') ? data.orders : {};
+      Object.keys(orders).forEach(function(k){
+        if(Array.isArray(orders[k])) n += orders[k].length;
+      });
+      return n;
+    }
+    $('btn-backup-data').addEventListener('click', function(){
+      var payload = {
+        app: BACKUP_APP,
+        type: BACKUP_TYPE,
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        exportedDate: todayKey(),
+        data: DB
+      };
+      var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      var filename = '双花团购备份-' + todayKey() + '.json';
+      downloadBlob(blob, filename);
+      toast('备份已生成，正在下载 — 请去手机「下载」里看看有没有，没有就再点一次');
+    });
+    function showNotBackupFile(){
+      openSheet(
+        '<h3>这个文件不是备份文件</h3>' +
+        '<p class="sheet-sub">请选择之前点「备份数据」下载的那个 .json 文件</p>' +
+        '<button class="btn btn-primary" type="button" id="not-backup-ok">知道了</button>'
+      );
+      $('not-backup-ok').onclick = closeSheet;
+    }
+    function isValidBackup(parsed){
+      if(!parsed || typeof parsed !== 'object') return false;
+      if(parsed.app !== BACKUP_APP || parsed.type !== BACKUP_TYPE) return false;
+      var d = parsed.data;
+      if(!d || typeof d !== 'object') return false;
+      if(!d.orders || typeof d.orders !== 'object' || Array.isArray(d.orders)) return false;
+      return true;
+    }
+    $('btn-restore-data').addEventListener('click', function(){
+      var inp = $('restore-file-input');
+      if(inp){ inp.value = ''; inp.click(); }
+    });
+    $('restore-file-input').addEventListener('change', function(e){
+      var file = e.target.files && e.target.files[0];
+      e.target.value = '';
+      if(!file) return;
+      var reader = new FileReader();
+      reader.onerror = function(){ showNotBackupFile(); };
+      reader.onload = function(){
+        var parsed = null;
+        try{ parsed = JSON.parse(String(reader.result || '')); }catch(err){ parsed = null; }
+        if(!isValidBackup(parsed)){ showNotBackupFile(); return; }
+        var imported = parsed.data;
+        var total = countAllOrders(imported);
+        openSheet(
+          '<h3>确认恢复数据吗？</h3>' +
+          '<p class="sheet-sub">恢复会用备份里的数据替换当前账本，现在的账会被换掉。<br />这份备份里一共有 ' + total + ' 单，确认没选错再点「确认恢复」。</p>' +
+          '<div class="confirm-row">' +
+          '<button class="btn btn-danger" type="button" id="restore-confirm-yes">确认恢复</button>' +
+          '<button class="btn btn-lightblue" type="button" id="restore-confirm-no">取消</button>' +
+          '</div>'
+        );
+        $('restore-confirm-no').onclick = closeSheet;
+        $('restore-confirm-yes').onclick = function(){
+          DB = normalize(imported);
+          save();
+          viewKey = todayKey();
+          renderAll();
+          closeSheet();
+          var restored = countAllOrders(DB);
+          openSheet(
+            '<h3>恢复完成</h3>' +
+            '<p class="sheet-sub">已经恢复了 ' + restored + ' 单，今日概览、每日记账和常客管理都更新好了。</p>' +
+            '<button class="btn btn-primary" type="button" id="restore-done-ok">知道了</button>'
+          );
+          $('restore-done-ok').onclick = closeSheet;
+          toast('恢复完成，一共恢复了 ' + restored + ' 单');
+        };
+      };
+      reader.readAsText(file);
     });
 
     /* ================= 每周自动导出 Excel =================
